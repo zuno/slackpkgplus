@@ -62,6 +62,8 @@ mkdir -p usr/man/fr/man5
 mkdir -p install/
 
 cp $CWD/slackpkgplus.sh usr/libexec/slackpkg/functions.d/
+cp $CWD/dependencies.txt usr/doc/slackpkg+-$VERSION/
+cp $CWD/dependencies.it.txt usr/doc/slackpkg+-$VERSION/
 cp $CWD/README usr/doc/slackpkg+-$VERSION/
 cp $CWD/CHANGES usr/doc/slackpkg+-$VERSION/
 cp $CWD/ChangeLog.txt usr/doc/slackpkg+-$VERSION/
