@@ -1,0 +1,215 @@
+Starting from version 1.9.f, slackpkg+ supports dependency management.
+
+In Slackware, this is a hotly debated topic. It is indeed one of the few
+distributions that—by choice—has never officially introduced dependency
+resolution.
+Slackware's philosophy is to let users install what they want, rather than
+forcing them to install what the distribution dictates.
+On the flip side, there is a risk that users—especially less experienced
+ones—may end up with broken packages on their system simply because they were
+unaware that a required dependency needed to be installed.
+
+Regarding packages in the official repository, the standard approach is to
+consider only a full installation supported, rather than a selective one. This
+implies that all dependencies are already satisfied out of the box, removing
+the need to introduce a dependency resolver.
+
+However, for third-party repositories, users are not expected to install every
+available package, but only the ones they actually need; some of these packages
+do require dependencies, typically resolved within the same repository. Unless
+users are already familiar with the software, they have no way of knowing which
+dependencies are required. Moreover, third-party repositories are maintained by
+different people following different conventions (there is no formal standard
+for third-party repositories), so README files or SlackBuilds may not be
+available to inspect.
+
+Fortunately, several packagers have begun declaring dependencies—either
+automatically or manually—through a slack-required file.
+This list includes dependencies available within the same repository and,
+occasionally, packages from the official repositories; in some cases,
+alternative dependencies are also specified (for example, most Java-based
+packages can work with either jdk or jre).
+
+
+Since its earliest versions, slackpkg+ has allowed users to view the
+dependencies declared by a packager via 'slackpkg info package':
+
+# slackpkg info pulseaudio-jack
+
+PACKAGE NAME:  pulseaudio-jack-15.0-x86_64-1alien.txz
+PACKAGE REQUIRED:  jack2
+
+In this way, before installing pulseaudio-jack, the user knows that jack2 must
+also be installed.
+
+However, jack2 in turn depends on other packages:
+
+# slackpkg info jack2
+
+PACKAGE NAME:  jack2-1.9.20-x86_64-1alien.txz
+PACKAGE REQUIRED:  zita-alsa-pcmi,zita-resampler
+
+At this point, to use pulseaudio-jack, the user would have to run:
+
+# slackpkg install zita-alsa-pcmi zita-resampler jack2 pulseaudio-jack
+
+Note: it is important that all packages are installed from the same
+repository; to ensure that no other packages with similar names are picked up,
+it is good practice to use the 'comma syntax':
+
+# slackpkg install alienbob:zita-alsa-pcmi, alienbob:zita-resampler, alienbob:jack2, alienbob:pulseaudio-jack,
+
+
+Starting from version 1.9.a of slackpkg+, 'slackpkg info' automatically
+reconstructs the entire chain of direct and indirect dependencies and suggests
+the exact command to run:
+
+# slackpkg info pulseaudio-jack
+
+Package:      pulseaudio-jack-15.0-x86_64-1alien
+  Repository: alienbob
+  Deps:       jack2
+  To install: alienbob:zita-alsa-pcmi, alienbob:zita-resampler, alienbob:jack2, alienbob:pulseaudio-jack,
+
+Therefore, you simply need to run:
+
+# slackpkg install alienbob:zita-alsa-pcmi, alienbob:zita-resampler, alienbob:jack2, alienbob:pulseaudio-jack,
+
+Unlike other package managers, installation order is not enforced here: you
+can safely install pulseaudio-jack first and jack2 afterward.
+
+This approach allows the Slackware purist to retain full control over their
+system, because they can choose not to install dependencies (either because
+they might be optional, or because they prefer to compile them themselves or
+fetch them from other repositories).
+At the same time, users who want to make their lives easier can install the
+entire dependency chain in a single step.
+
+Note: this mechanism only handles installing dependencies for newly installed
+packages; it does not update them later, a task that remains handled by
+'slackpkg upgrade-all'. One thing to watch out for is that a dependency might
+already be installed from a different repository: in such cases, you must make
+sure that your PRIORITY configuration handles updates from the proper
+repository.
+
+
+Starting from version 1.9.f of slackpkg+, dependency management becomes even
+more integrated. In addition to being visible through 'slackpkg info', a new
+<SolveDeps> button appears in all installation and upgrade dialog boxes.
+Pressing this button resolves dependencies for all selected packages and opens
+a new screen ('instupg') listing every package to be installed, upgraded,
+switched to another repository, or—if explicitly requested—reinstalled.
+
+# slackpkg upgrade wxpython
+
+┌─────────────────────────────install────────────────────────────────┐
+│ Choose packages to install:                                        │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │         [*] wxpython-4.1.1-x86_64-2alien.txz  alienbob         │ │
+│ │                                                                │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│     <   OK    >   <ChangeLog>   < Cancel  >   <SolveDeps>          │
+└────────────────────────────────────────────────────────────────────┘
+
+Pressing <SolveDeps>:
+
+┌─────────────────────────────instupg────────────────────────────────┐
+│ Choose packages to instupg:                                        │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │    [*] I python-pathlib2-2.3.6-x86_64-2alien.txz  alienbob     │ │
+│ │    [*] C wxGTK3-3.0.5.1-x86_64-2alien.txz         alienbob     │ │
+│ │    [*] I wxpython-4.1.1-x86_64-2alien.txz         alienbob     │ │
+│ │                                                                │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│                   <  OK  >          <Cancel>                       │
+└────────────────────────────────────────────────────────────────────┘
+
+In this example, the user requested to install wxpython, which requires
+python-pathlib2 and wxGTK3.
+The first package is not present on the system, so it will be installed (flag
+'I' at the beginning of the line).
+The second package is already installed, but comes from a different repository:
+it will therefore be replaced with the version from alienbob (flag 'C' at the
+beginning of the line).
+
+Note:
+This feature is not available with '-dialog=off'.
+This is not a technical limitation, but an intentional design choice: the
+entire workflow requires explicit user verification before applying changes
+that were not directly specified in the input, so running such a feature in an
+automated, non-interactive way is deliberately excluded.
+
+
+What happens if you realize you have a package already installed, but it is
+missing its dependencies?
+For example, on slackware-current, alienbob's libreoffice package introduced
+a dependency on icu4c-compat.
+
+In this case, simply run a reinstall:
+
+# slackpkg reinstall alienbob:libreoffice,
+
+┌────────────────────────────reinstall───────────────────────────────┐
+│ Choose packages to reinstall:                                      │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │       [*] libreoffice-7.4.0-x86_64-1alien.txz  alienbob        │ │
+│ │                                                                │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│           <   OK    >      < Cancel  >      <SolveDeps>            │
+└────────────────────────────────────────────────────────────────────┘
+
+Press <SolveDeps>:
+
+┌─────────────────────────────instupg────────────────────────────────┐
+│ Choose packages to instupg:                                        │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │     [*] I icu4c-compat-69.1-x86_64-1alien.txz    alienbob      │ │
+│ │     [ ] R libreoffice-7.4.0-x86_64-1alien.txz    alienbob      │ │
+│ │     [ ] R openjdk11-11.0.16_8-x86_64-1alien.txz  alienbob      │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│                   <  OK  >          <Cancel>                       │
+└────────────────────────────────────────────────────────────────────┘
+
+and leave libreoffice unchecked to install only the missing dependencies.
+
+And what if, during an upgrade, you also want to reinstall its dependencies?
+
+# slackpkg upgrade libreoffice -reinstall
+
+┌─────────────────────────────upgrade────────────────────────────────┐
+│ Choose packages to upgrade:                                        │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │       [*] libreoffice-7.4.0-x86_64-1alien.txz  alienbob        │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│     <   OK    >   <ChangeLog>   < Cancel  >   <SolveDeps>          │
+└────────────────────────────────────────────────────────────────────┘
+
+Pressing <SolveDeps>:
+
+┌─────────────────────────────instupg────────────────────────────────┐
+│ Choose packages to instupg:                                        │
+│ ┌────────────────────────────────────────────────────────────────┐ │
+│ │     [*] I icu4c-compat-69.1-x86_64-1alien.txz    alienbob      │ │
+│ │     [*] U libreoffice-7.4.0-x86_64-1alien.txz    alienbob      │ │
+│ │     [ ] R openjdk11-11.0.16_8-x86_64-1alien.txz  alienbob      │ │
+├─└────────────────────────────────────────────────────────────────┘─┤
+│                   <  OK  >          <Cancel>                       │
+└────────────────────────────────────────────────────────────────────┘
+
+You can then select the exact actions you want:
+(I)nstall, (U)pgrade, (R)einstall, or (C)hange repository.
+
+
+Limitations and Priority Management
+---------------------------------
+
+In the current version, cross-repository dependencies—including those toward
+the official Slackware repositories—are not handled. Some repositories also list
+dependencies from the official tree, but slackpkg+ will ignore those entries
+and keep only dependencies resolved within the same repository.
+
+The dependency solver will install packages from the right repository, but
+during a subsequent 'slackpkg upgrade-all' the dependency mechanism is bypassed
+and the standard priority system takes over: you must therefore ensure that
+the repositories (or individual packages) are configured with the proper
+priority in PRIORITY, or alternatively set TAG_PRIORITY=on.
