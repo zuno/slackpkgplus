@@ -15,5 +15,5 @@ slackpkg+:   It adds support for third-party repositories.
 slackpkg+:   You can install, upgrade and search from multiple repositories.
 slackpkg+:
 slackpkg+:   Also it allow to find packages on SBo (and download slackbuild)
-slackpkg+:   find in package descriptions and online via slakfinder service
+slackpkg+:   find in package descriptions
 slackpkg+:

@@ -41,7 +41,6 @@ if [ -e $CONF/slackpkgplus.conf ];then
   EXTUSETERSE=$USETERSE
   EXTTERSESEARCH=$TERSESEARCH
   EXTPROXY=$PROXY
-  EXTSLAKFINDER=$SLAKFINDER
   EXTSEARCH_DESCRIPTION=$SEARCH_DESCRIPTION
   EXTSEARCH_SBO=$SEARCH_SBO
 
@@ -87,12 +86,6 @@ if [ -e $CONF/slackpkgplus.conf ];then
   PROXY=${EXTPROXY:-$PROXY}
   SEARCH_SBO=${EXTSEARCH_SBO:-$SEARCH_SBO}
 
-  if [ "$EXTSLAKFINDER" == "off" ] || [ "$EXTSLAKFINDER" == "0" ];then
-    SLAKFINDER=off
-  elif [[ "$EXTSLAKFINDER" =~ ^[0-9] ]];then
-    SLAKFINDER_MAXRES=$EXTSLAKFINDER
-    SLAKFINDER=on
-  fi
 fi
 
 if [ "$SLACKPKGPLUS" = "on" ];then
@@ -2225,13 +2218,11 @@ if [ "$SLACKPKGPLUS" = "on" ];then
     -filelist           list file in the package too
 
   Search options:
-    -slakfinder         search via remote slakfinder service (limits from configuration)
     -description        search in package description (limits from configuration)
     -sbo                search in SBo (repositories in configuration)
     -terse              show a compact output
     -w                  search Whole Word in file-search
     -i                  search case-insensitive
-    -noslakfinder       don't search in slakfinder
     -nodescription      don't search in description
     -nosbo              don't search in SBo
     -noterse            don't show a compact output
@@ -2268,7 +2259,6 @@ if [ "$SLACKPKGPLUS" = "on" ];then
     -filelist=<v>       set INFO_FILELIST=<v> (on/off)
 
     -sbo=<v>            set SEARCH_SBO=<v>
-    -slakfinder=<n>     limit search results number from slakfinder (0-50) [0=off]
     -description=<n>    limit search results from description (number) [0=off]
     -ww=<v>             set WW_FILE_SEARCH=<v> (on/off)
     -ss=<v>             set SENSITIVE_SEARCH=<v> (on/off)
@@ -2347,18 +2337,6 @@ For details see 'man slackpkgplus.conf'"
                 SEARCH_SBO=on ;;
         -nosbo|-sbo=off)
                 SEARCH_SBO=off ;;
-        -slakfinder)
-                SLAKFINDER=on ;;
-        -slakfinder=off|-noslakfinder)
-                SLAKFINDER=off ;;
-        -slakfinder=[0-9]*)
-                if [ "$v" == "0" ];then
-                  SLAKFINDER=off
-                else
-                  SLAKFINDER=on
-                  SLAKFINDER_MAXRES=$v
-                fi
-                ;;
         -description)
                 SEARCH_DESCRIPTION=on ;;
         -description=off|-nodescription)
@@ -2394,8 +2372,8 @@ For details see 'man slackpkgplus.conf'"
     fi
 
     # 07. slackpkg+ version
-    SPKGPLUS_VERSION="1.9.f"
-    SPKGBUILD=b1.2
+    SPKGPLUS_VERSION="1.9.g"
+    SPKGBUILD=g1.0
     VERSION="$VERSION / slackpkg+ $SPKGPLUS_VERSION-$SPKGBUILD"
 
     # 09. Be sure upgrade 14.2 to 15 does not delete /usr/bin/vi
@@ -3094,46 +3072,6 @@ For details see 'man slackpkgplus.conf'"
             echo
             slkdescout=$'[ repository ]\t[ package ]\t[ description ]\n'"$(echo "$slkdescout"|head -$SEARCH_DESCRIPTION_LIMITS|sed -e 's/^/  /' -e $'s/\t/\t  /g')"
             echo "$slkdescout"|column -t -s $'\t'|grep $GREPOPTS $PTGREP -i --color -e $PATTERN2 -e ^
-            echo
-          fi
-        fi
-        if [ "$SLAKFINDER" = "on" ];then
-          if [[ "${PATTERN}" =~ , ]];then
-            PATTERN1="${PATTERN%,*}"
-            PATTERN2="${PATTERN%,*}"
-            PTGREP="-w"
-          else
-            PATTERN1="*${PATTERN}*"
-            PATTERN2="${PATTERN}"
-            PTGREP=""
-          fi
-          echo
-          if [ $SLAKFINDER_MAXRES -gt 50 ];then
-            SLAKFINDER_MAXRES=50
-          fi
-          echo -ne "Looking up online results...\r"
-          wsout="$(curl --max-time 10 -k -L -s -A "slackpkg+/$SPKGPLUS_VERSION" -d "pkg=$PATTERN1&max=$SLAKFINDER_MAXRES&repo=$SLAKFINDER_REPOS&metadata=true&fields=filename,url,location&case=$IGNORECASE" https://slakfinder.org/slfcli.php)"
-          echo -ne "                                \r"
-          count="$(echo "$wsout"|grep ^metadata_count|cut -f2 -d=)"
-          if [ "$count" == "0" ];then
-            echo "Found 0 online results."
-          fi
-          if [ -z "$count" ];then
-            echo "Error looking up online results!"
-            echo "$wsout"
-            count=0
-          fi
-          mrows="$(echo "$wsout"|grep ^metadata_rows|cut -f2 -d=)"
-          tsout="$(echo "$wsout"|tail +$[$mrows+2]|awk '{print $1"\t"$2$3"/"$1}'|sed -e 's,\./,,' -e $'s/\.t[bjxg]z\t/\t/')"
-          if [ $count -ne 0 ];then
-            if [ $count -gt $SLAKFINDER_MAXRES ];then
-              echo "Found $count online results. Only $SLAKFINDER_MAXRES will be shown:"
-            else
-              echo "Found $count online results:"
-            fi
-            echo
-            tsout=$'[ package ]\t[ url ]\n'"$(echo "$tsout"|sed -e 's/^/  /' -e $'s/\t/\t  /g')"
-            echo "$tsout"|column -t -s $'\t'|grep $GREPOPTS $PTGREP --color -e $PATTERN2 -e ^
             echo
           fi
         fi
