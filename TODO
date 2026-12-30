@@ -10,4 +10,5 @@
 - help
 - Documentation
 - Deny slackware downgrade
-
+- TAG_PRIORITY dovrebbe funzionare anche in search
+- Remove slakfinder feature
