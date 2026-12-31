@@ -1,3 +1,9 @@
+Thu Dec 31 19:15:18 CET 2026
+pkg/slackpkg+-1.9.g-noarch-3mt.txz: Upgrade
+  - Add a pager to the repository changes listing (chrisretusn)
+  - Fix for syntax error with gawk-5.4.0 (slackware-current)
++-------------------------+
+
 Thu Dec 31 15:49:19 CET 2026
 pkg/slackpkg+-1.9.g-noarch-2mt.txz: Upgrade
   - Backport fix from slackpkg+ 1.8.x
