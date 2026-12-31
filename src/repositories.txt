@@ -27,15 +27,13 @@ See /usr/doc/slackpkg+-*/repositories.lst for an expanded list.
 Some specific notes:
 
 * slackpkgplus:
-    This is the official repository to keep slackpkg+ updated. We have 4 branch:
-      /slackpkg+1.7/ -> the latest release working with slackware 14.2 (only)
-      /slackpkg+1.8/ -> the newest release working with slackware 15.0 and current
-      /slackpkg+15/  -> the latest stable release working with slackware 15
-      /slackpkg+dev/ -> the development release; please consider to test it and report bugs
-      /slackpkg+/    -> Dynamic repository. Try to detect which slackware release you are using
-                        then redirect to /slackpkg+1.7/ if you are using 14.2, or show a release
-                        compatible with the slackware-stable at the moment.
-                        You should not use that repository
+    You can find slackpkg+ 1.8.x
+      for slackware 15.0    at https://slackware.nl/slackpkgplus/
+      for slackware current at the official slackware repositories, in extra
+          https://ftp.osuosl.org/pub/slackware/slackware64-current/extra/slackpkg+/
+        so you can use slackpkg to install slackpkg+
+    You can find slackpkg+ 1.9 (development release)
+      at https://www.z01.eu/slackpkgplus-dev/
 
 * multilib:
     Please, run /usr/doc/slackpkg+-*/setupmultilib.sh to setup it.

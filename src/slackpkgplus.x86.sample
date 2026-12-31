@@ -140,7 +140,7 @@ REPOPLUS=( slackpkgplus )
 MIRRORPLUS['slackpkgplus']=https://slackware.nl/slackpkgplus/
 
 # use the development branch to use the mainline version and help develop by reporting bugs.
-#MIRRORPLUS['slackpkgplus']=https://slackware.nl/slackpkgplusdev/
+#MIRRORPLUS['slackpkgplus']=https://www.z01.eu/slackpkgplus-dev/
 
 # Local repository:
 #MIRRORPLUS['alienbob']=file://repositories/alien/sbrepos/15.0/x86/

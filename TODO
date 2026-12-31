@@ -3,7 +3,7 @@
 - After instupg dialog explicts that will be different stages
   for install/reinstall and upgrades
 - Dependencies for official repositories
-- Dependencies in -dialog=off
+- Dependencies in -dialog=off  ! NO !!!!!
 - -deps parameter
 - some configuration for dependency
 - inherit parameters and overrided options in SolveDeps dialog
@@ -11,4 +11,3 @@
 - Documentation
 - Deny slackware downgrade
 - TAG_PRIORITY dovrebbe funzionare anche in search
-- Remove slakfinder feature

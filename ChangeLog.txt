@@ -1,3 +1,18 @@
+Thu Dec 31 15:49:19 CET 2026
+pkg/slackpkg+-1.9.g-noarch-2mt.txz: Upgrade
+  - Backport fix from slackpkg+ 1.8.x
+  - Apply fixes to the use of French language.
+  - Fix parsing bug which got exposed by slackpkg 16.0.0
+  - Update the 3rd-party repositories
+  - Restrict install-new to slackware, slackware64 and patches
+  - Fix parsing of the SBo git repository data used for slackware-current.
+  - Use '$GPG' variable defined in slackpkg instead of hardcoding 'gpg'
+  - Define GPG in slackpkgplus.conf (needed by slackpkg+ in 15.0).
+  - Warn when algorithm used to create GPG key is incompatible with gpg1
+  - Apply fixes to the use of French language.
+  - Note: spinning bug does not affect slackpkg+ 1.9
++-------------------------+
+
 Wed Dec 30 23:10:03 CET 2026
 pkg/slackpkg+-1.9.g-noarch-1mt.txz: Upgrade
   - Rollback SLAKFINDER function (slakfinder.org down)
